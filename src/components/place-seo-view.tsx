@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AdSenseUnit } from "@/components/adsense-unit";
 import { AffiliateCta } from "@/components/affiliate-cta";
 import { ShareButton } from "@/components/share-button";
 import { TravelKit } from "@/components/travel-kit";
@@ -113,6 +114,7 @@ export function PlaceSeoView({
 
         <AffiliateCta className="mt-3" placeName={place.name} cityName={place.city_name} />
         <TravelKit className="mt-4" />
+        <AdSenseUnit className="mt-6 rounded-2xl bg-white/60 py-2 ring-1 ring-stone-200/70" slotKey={`place-mid-${place.id}`} />
 
         <section className="mt-10">
           <h2 className="text-lg font-bold text-stone-900">연결된 후기</h2>
@@ -154,6 +156,7 @@ export function PlaceSeoView({
             </ul>
           )}
         </section>
+        <AdSenseUnit className="mt-10 rounded-2xl bg-white/60 py-2 ring-1 ring-stone-200/70" slotKey={`place-bottom-${place.id}`} />
       </div>
     </main>
   );

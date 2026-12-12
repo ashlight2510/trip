@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import Script from "next/script";
 import { LocaleProvider } from "@/i18n/locale";
+import { ADSENSE_CLIENT } from "@/lib/adsense";
 import { fontDisplay, fontOutfit, fontSans, fontTicket, fontTicketDisplay } from "./fonts";
 import "./globals.css";
 
@@ -14,6 +16,9 @@ export const metadata: Metadata = {
   description:
     "가기 전에 지도·블로그·유튜브 후기를 한곳에서. 내 주변·서울부터 하루 코스까지, 풍경너머에서 미리 걸어 보세요.",
   applicationName: "풍경너머",
+  other: {
+    "google-adsense-account": ADSENSE_CLIENT,
+  },
   openGraph: {
     type: "website",
     locale: "ko_KR",
@@ -48,6 +53,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className={`${fontSans.className} flex min-h-full flex-col`}>
         {/* Thin candy awning along the very top — decorative only, never intercepts map drags. */}
         <div aria-hidden className="ticket-awning pointer-events-none fixed inset-x-0 top-0 z-[1000] h-[6px]" />
+        <Script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
+        />
         <LocaleProvider>{children}</LocaleProvider>
       </body>
     </html>

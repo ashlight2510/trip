@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AdSenseUnit } from "@/components/adsense-unit";
 import { SEO_LANDINGS, seoLandingPath } from "@/lib/seo-landings";
 
 export const metadata: Metadata = {
@@ -35,6 +36,7 @@ export default function ExploreIndexPage() {
         <p className="mt-3 text-sm leading-relaxed text-stone-600">
           검색으로 많이 찾는 여행만 깊게 모았습니다. 고른 뒤 지도·하루 코스로 이어 가세요.
         </p>
+        <AdSenseUnit className="mt-6 rounded-2xl bg-white/60 py-2 ring-1 ring-stone-200/70" slotKey="explore-index-top" />
         <ul className="mt-8 space-y-3">
           {SEO_LANDINGS.map((l) => (
             <li key={l.slug}>
@@ -49,6 +51,7 @@ export default function ExploreIndexPage() {
             </li>
           ))}
         </ul>
+        <AdSenseUnit className="mt-10 rounded-2xl bg-white/60 py-2 ring-1 ring-stone-200/70" slotKey="explore-index-bottom" />
       </div>
     </main>
   );

@@ -14,6 +14,7 @@ export type LandingPlaceCard = {
   source_count: number;
   is_pick: boolean;
 };
+import { AdSenseUnit } from "@/components/adsense-unit";
 import { AffiliateCta } from "@/components/affiliate-cta";
 import { ShareButton } from "@/components/share-button";
 import { TravelKit } from "@/components/travel-kit";
@@ -95,6 +96,7 @@ export function ExploreLanding({
           placeName={landing.keywords[0] ?? landing.title}
           cityName={(landing.keywords[0] ?? "").split(/\s+/)[0] || null}
         />
+        <AdSenseUnit className="mt-6 rounded-2xl bg-white/60 py-2 ring-1 ring-stone-200/70" slotKey={`landing-mid-${landing.slug}`} />
 
         <section className="mt-10">
           <h2 className="text-lg font-bold text-stone-900">추천 장소</h2>
@@ -192,6 +194,7 @@ export function ExploreLanding({
             ))}
           </dl>
         </section>
+        <AdSenseUnit className="mt-10 rounded-2xl bg-white/60 py-2 ring-1 ring-stone-200/70" slotKey={`landing-bottom-${landing.slug}`} />
       </div>
     </main>
   );
