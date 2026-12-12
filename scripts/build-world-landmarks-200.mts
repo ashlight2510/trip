@@ -335,7 +335,7 @@ const COORDS: Record<string, [number, number]> = {
   "아치스·캐년랜즈": [38.733, -109.592],
   "과달루페섬·바하고래": [28.88, -118.29],
   "파타고니아 엘찰텐": [-49.331, -72.886],
-  모허 절벽: [52.9719, -9.4265],
+  "모허 절벽": [52.9719, -9.4265],
 };
 
 const COUNTRY_FALLBACK: Record<string, [number, number]> = {
