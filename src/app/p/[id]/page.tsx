@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PlaceSeoView } from "@/components/place-seo-view";
-import { getAllSeoPlaceIds, placeSeoPath } from "@/lib/indexed-places";
+import { getAllSeoPlaceIds, getNearbySeoPlaces, placeSeoPath } from "@/lib/indexed-places";
+import { CATEGORY_KO, regionLabel } from "@/lib/place-quality";
 import { getStaticPlaceById } from "@/lib/static-places-file";
 import { SEO_LANDINGS, seoLandingPath } from "@/lib/seo-landings";
 
@@ -18,15 +19,9 @@ export async function generateMetadata({
   const { id } = await params;
   const place = getStaticPlaceById(id);
   if (!place) return { title: "풍경너머" };
-  const title = `${place.name} — 후기 지도로 미리 보기`;
-  const description = [
-    place.city_name,
-    place.district_name,
-    place.source_count > 0 ? `후기 ${place.source_count}개` : null,
-    "풍경너머에서 블로그·유튜브 후기와 지도를 함께 보세요.",
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const region = regionLabel(place), kind = CATEGORY_KO[place.category] ?? "여행지";
+  const title = `${place.name} 후기 모음 — ${region} ${kind}`;
+  const description = `${region} ${kind} ${place.name}의 ${place.sources.length ? `블로그·유튜브 후기 ${place.sources.length}개와 ` : ""}위치, 가까운 가볼 만한 곳을 한 페이지에서 보세요.${place.address ? ` 주소: ${place.address}` : ""}`;
   const url = `https://trip.funnyfunny.cloud${placeSeoPath(place.id)}`;
   return {
     title,
@@ -60,7 +55,7 @@ export default async function PlaceSeoPage({
   const url = `https://trip.funnyfunny.cloud${placeSeoPath(place.id)}`;
   const ld = {
     "@context": "https://schema.org",
-    "@type": "TouristAttraction",
+    "@type": place.category === "cafe" ? "CafeOrCoffeeShop" : place.category === "restaurant" ? "Restaurant" : place.category === "beach" ? "Beach" : "TouristAttraction",
     name: place.name,
     description: `${place.name} 후기·지도 — 풍경너머`,
     url,
@@ -82,6 +77,9 @@ export default async function PlaceSeoPage({
       />
       <PlaceSeoView
         place={place}
+        region={regionLabel(place)}
+        kind={CATEGORY_KO[place.category] ?? "여행지"}
+        nearby={getNearbySeoPlaces(place)}
         themeHref={relatedTheme ? seoLandingPath(relatedTheme.slug) : "/explore/"}
         themeLabel={relatedTheme?.keywords[0] ?? "여행 테마"}
       />

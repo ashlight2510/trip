@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 export const metadata = {
+  robots: { index: false, follow: true },
   title: "내 리스트 · 풍경너머",
 };
 

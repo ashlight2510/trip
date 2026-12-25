@@ -1,4 +1,5 @@
 import "server-only";
+import { distanceKm, isRecommendable } from "@/lib/place-quality";
 import { getLandingPlaces } from "@/lib/seo-landing-places";
 import { SEO_LANDINGS } from "@/lib/seo-landings";
 import { getStaticPlaceById, loadStaticPlacesFile, type StaticPlaceRow } from "@/lib/static-places-file";
@@ -14,7 +15,7 @@ function placeSeoScore(p: StaticPlaceRow) {
 
 export function getIndexedPlaces(limit = INDEXED_PLACE_LIMIT): StaticPlaceRow[] {
   return loadStaticPlacesFile()
-    .filter((p) => (p.source_count ?? 0) >= 3)
+    .filter((p) => (p.source_count ?? 0) >= 3 && isRecommendable(p))
     .sort((a, b) => placeSeoScore(b) - placeSeoScore(a))
     .slice(0, limit);
 }
@@ -32,4 +33,17 @@ export function getAllSeoPlaces(): StaticPlaceRow[] {
   return getAllSeoPlaceIds()
     .map((id) => getStaticPlaceById(id))
     .filter((p): p is StaticPlaceRow => Boolean(p));
+}
+
+let seoPlaces: StaticPlaceRow[] | null = null;
+
+/** Closest places that have their own page — gives every page real, useful internal links. */
+export function getNearbySeoPlaces(place: StaticPlaceRow, limit = 6) {
+  seoPlaces ??= getAllSeoPlaces();
+  return seoPlaces
+    .filter((p) => p.id !== place.id)
+    .map((p) => ({ id: p.id, name: p.name, category: p.category, km: distanceKm(place, p) }))
+    .filter((p) => p.km <= 30)
+    .sort((a, b) => a.km - b.km)
+    .slice(0, limit);
 }

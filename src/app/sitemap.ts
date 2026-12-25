@@ -15,6 +15,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${ORIGIN}/picks/`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
     { url: `${ORIGIN}/vlog/`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
     { url: `${ORIGIN}/christmas/`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
+    { url: `${ORIGIN}/maldives/`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
+    ...["donghae", "winter", "maple", "opin-bakery", "maldives"].map((s) => ({ url: `${ORIGIN}/vlog/${s}/`, lastModified: now, changeFrequency: "monthly" as const, priority: 0.4 })),
   ];
   const landings = SEO_LANDINGS.map((l) => ({
     url: `${ORIGIN}${seoLandingPath(l.slug)}`,

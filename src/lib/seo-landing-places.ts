@@ -1,4 +1,5 @@
 import "server-only";
+import { isRecommendable } from "@/lib/place-quality";
 import type { SeoLanding } from "@/lib/seo-landings";
 import { loadStaticPlacesFile, type StaticPlaceRow } from "@/lib/static-places-file";
 
@@ -21,7 +22,7 @@ function rankPlace(p: StaticPlaceRow, picksFirst: boolean) {
 
 /** Build-time place list so explore HTML is indexable (not empty client shell). */
 export function getLandingPlaces(landing: SeoLanding, limit = 24): LandingPlaceCard[] {
-  let list = loadStaticPlacesFile().slice();
+  let list = loadStaticPlacesFile().filter(isRecommendable);
   if (landing.cityId) list = list.filter((p) => p.city_id === landing.cityId);
   if (landing.category) list = list.filter((p) => p.category === landing.category);
   list.sort(

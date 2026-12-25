@@ -1,9 +1,17 @@
-"use client";
-
+import type { Metadata } from "next";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { categoryColor } from "@/lib/categories";
-import { loadStaticBundle, type StaticPlace } from "@/lib/static-map-data";
+import { getAllSeoPlaceIds, placeSeoPath } from "@/lib/indexed-places";
+import { regionLabel } from "@/lib/place-quality";
+import { loadStaticPlacesFile, type StaticPlaceRow } from "@/lib/static-places-file";
+
+export const metadata: Metadata = {
+  title: "에디터가 고른 카페·여행지 추천",
+  description: "풍경너머 에디터가 고른 전국의 좋은 카페와 가볼 만한 곳, 괌 여행지를 후기와 함께 모았습니다.",
+  alternates: { canonical: "/picks/" },
+};
+
+type PickPlace = StaticPlaceRow & { pick_collections?: string[] };
 
 const COLLECTIONS: {
   id: string;
@@ -28,14 +36,8 @@ const COLLECTIONS: {
 ];
 
 export default function PicksPage() {
-  const [places, setPlaces] = useState<StaticPlace[]>([]);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    void loadStaticBundle()
-      .then((b) => setPlaces(b.places.filter((p) => (p as StaticPlace & { pick_collections?: string[] }).pick_collections?.length)))
-      .finally(() => setReady(true));
-  }, []);
+  const places = (loadStaticPlacesFile() as PickPlace[]).filter((p) => p.pick_collections?.length);
+  const own = new Set(getAllSeoPlaceIds());
 
   return (
     <main className="min-h-dvh bg-[var(--background)] text-[var(--foreground)]">
@@ -58,14 +60,9 @@ export default function PicksPage() {
             </Link>
           </div>
         </div>
-        {!ready ? (
-          <p className="mt-6 text-sm text-stone-500">불러오는 중…</p>
-        ) : (
-          <div className="mt-10 space-y-12">
+        <div className="mt-10 space-y-12">
             {COLLECTIONS.map((col) => {
-              const items = places.filter((p) =>
-                ((p as StaticPlace & { pick_collections?: string[] }).pick_collections ?? []).includes(col.id),
-              );
+              const items = places.filter((p) => p.pick_collections?.includes(col.id));
               return (
                 <section key={col.id}>
                   <h2 className="text-xl font-bold text-stone-900">{col.title}</h2>
@@ -79,7 +76,7 @@ export default function PicksPage() {
                         return (
                           <li key={`${col.id}:${item.id}`}>
                             <Link
-                              href={`/?q=${encodeURIComponent(item.name)}`}
+                              href={own.has(item.id) ? placeSeoPath(item.id) : `/?q=${encodeURIComponent(item.name)}`}
                               className="flex gap-3 rounded-2xl bg-white/80 p-3.5 shadow-sm ring-1 ring-stone-200/80 transition hover:bg-white"
                             >
                               <span
@@ -91,9 +88,7 @@ export default function PicksPage() {
                               <div className="min-w-0 flex-1">
                                 <p className="truncate text-base font-semibold text-stone-900">{item.name}</p>
                                 <p className="mt-1 text-[11px] text-stone-400">
-                                  {item.city_name ?? ""}
-                                  {item.city_name && item.district_name ? " · " : ""}
-                                  {item.district_name ?? ""}
+                                  {regionLabel(item)}
                                   {item.source_count > 0 ? ` · 후기 ${item.source_count}` : ""}
                                 </p>
                               </div>
@@ -107,7 +102,6 @@ export default function PicksPage() {
               );
             })}
           </div>
-        )}
       </div>
     </main>
   );

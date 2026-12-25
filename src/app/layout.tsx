@@ -35,7 +35,6 @@ export const metadata: Metadata = {
     description: "가기 전에 지도·후기로 미리 걸어 보기.",
     images: ["/logo-brand.png"],
   },
-  alternates: { canonical: SITE },
 };
 
 export const viewport: Viewport = {
@@ -53,12 +52,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className={`${fontSans.className} flex min-h-full flex-col`}>
         {/* Thin candy awning along the very top — decorative only, never intercepts map drags. */}
         <div aria-hidden className="ticket-awning pointer-events-none fixed inset-x-0 top-0 z-[1000] h-[6px]" />
-        <Script
+        <script
           async
           src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
           crossOrigin="anonymous"
-          strategy="afterInteractive"
         />
+        <Script src="/stats.js" strategy="afterInteractive" />
         <LocaleProvider>{children}</LocaleProvider>
       </body>
     </html>

@@ -11,6 +11,8 @@ import { absoluteUrl } from "@/lib/site";
 import { track } from "@/lib/track";
 import { useEffect } from "react";
 
+const formatKm = (km: number) => (km < 1 ? `약 ${Math.max(50, Math.round(km * 20) * 50)}m` : `약 ${km.toFixed(1)}km`);
+
 export type PlaceSeoCard = {
   id: string;
   name: string;
@@ -27,15 +29,29 @@ export function PlaceSeoView({
   place,
   themeHref,
   themeLabel,
+  region,
+  kind,
+  nearby,
 }: {
   place: PlaceSeoCard;
   themeHref: string;
   themeLabel: string;
+  region: string;
+  kind: string;
+  nearby: { id: string; name: string; category: string; km: number }[];
 }) {
   useEffect(() => {
     track("place_seo_view", { place_id: place.id });
   }, [place.id]);
 
+  const videos = place.sources.filter((s) => /video|youtube/i.test(s.type)).length;
+  const blogs = place.sources.length - videos;
+  const summary = [
+    `${place.name}, ${region}에 있는 ${kind}${(kind.charCodeAt(kind.length - 1) - 0xac00) % 28 ? "이에요" : "예요"}.`,
+    place.sources.length ? `먼저 다녀온 사람들의 ${[blogs && `블로그 후기 ${blogs}개`, videos && `영상 ${videos}개`].filter(Boolean).join("와 ")}를 모아 두었습니다.` : "",
+    nearby[0] ? `가장 가까운 추천 장소는 ${nearby[0].name}(${formatKm(nearby[0].km)})입니다.` : "",
+    "후기는 원문 링크로 연결됩니다.",
+  ].filter(Boolean).join(" ");
   const pageUrl = absoluteUrl(placeSeoPath(place.id));
   const mapHref = `/?q=${encodeURIComponent(place.name)}`;
   const color = categoryColor[place.category as keyof typeof categoryColor] ?? "#78716c";
@@ -47,7 +63,7 @@ export function PlaceSeoView({
         <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-[11px] text-stone-500">
-              {[place.city_name, place.district_name].filter(Boolean).join(" · ")}
+              {region}
             </p>
             <h1 className="font-display mt-1 text-3xl leading-tight text-stone-900 md:text-4xl">
               {place.name}
@@ -73,7 +89,7 @@ export function PlaceSeoView({
             className="rounded-full px-2.5 py-1 text-[11px] font-semibold text-white"
             style={{ background: color }}
           >
-            {place.category}
+            {kind}
           </span>
           {place.is_pick ? (
             <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 ring-1 ring-amber-200">
@@ -86,7 +102,7 @@ export function PlaceSeoView({
         </div>
 
         <p className="mt-4 text-sm leading-relaxed text-stone-600">
-          가기 전에 블로그·유튜브 후기를 지도와 함께 확인하세요. 원문은 링크로만 연결합니다.
+          {summary}
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -156,6 +172,21 @@ export function PlaceSeoView({
             </ul>
           )}
         </section>
+        {nearby.length > 0 ? (
+          <section className="mt-10">
+            <h2 className="text-lg font-bold text-stone-900">{place.name} 근처 가볼 만한 곳</h2>
+            <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+              {nearby.map((n) => (
+                <li key={n.id}>
+                  <Link href={placeSeoPath(n.id)} className="flex items-baseline justify-between gap-3 rounded-xl bg-white px-3.5 py-3 ring-1 ring-stone-200/90 hover:bg-stone-50">
+                    <span className="font-semibold text-stone-900">{n.name}</span>
+                    <span className="shrink-0 text-xs text-stone-500">직선 {formatKm(n.km)}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         <AdSenseUnit className="mt-10 rounded-2xl bg-white/60 py-2 ring-1 ring-stone-200/70" slotKey={`place-bottom-${place.id}`} />
       </div>
     </main>
